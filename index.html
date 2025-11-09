@@ -1,0 +1,2521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGT Collection Task System - Tomorrow's World Order</title>
+    <script async src="https://js.stripe.com/v3/buy-button.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f36 50%, #2d1b69 100%);
+            color: #e0f7fa;
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(79, 195, 247, 0.3);
+        }
+
+        h1 {
+            font-size: 3.5em;
+            background: linear-gradient(45deg, #4fc3f7, #29b6f6, #0288d1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px rgba(79, 195, 247, 0.5);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: brightness(1); }
+            to { filter: brightness(1.2); }
+        }
+
+        .subtitle {
+            font-size: 1.4em;
+            color: #81d4fa;
+            margin-bottom: 10px;
+        }
+
+        .section {
+            background: rgba(30, 40, 70, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 25px 0;
+            border: 1px solid rgba(79, 195, 247, 0.3);
+            backdrop-filter: blur(5px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(79, 195, 247, 0.2);
+        }
+
+        h2 {
+            color: #4fc3f7;
+            margin-bottom: 20px;
+            font-size: 2em;
+            border-bottom: 2px solid rgba(79, 195, 247, 0.3);
+            padding-bottom: 10px;
+        }
+
+        button {
+            background: linear-gradient(45deg, #0288d1, #0277bd);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            margin: 10px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(2, 136, 209, 0.3);
+        }
+
+        button:hover {
+            background: linear-gradient(45deg, #0277bd, #01579b);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(2, 136, 209, 0.5);
+        }
+
+        button:disabled {
+            background: #555;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .login-form {
+            max-width: 500px;
+            margin: 0 auto;
+            background: rgba(20, 30, 50, 0.8);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid rgba(79, 195, 247, 0.3);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #81d4fa;
+            font-weight: bold;
+        }
+
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(20, 30, 50, 0.8);
+            border: 2px solid rgba(79, 195, 247, 0.3);
+            color: #e0f7fa;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #4fc3f7;
+            box-shadow: 0 0 15px rgba(79, 195, 247, 0.3);
+        }
+
+        .dashboard {
+            display: none;
+        }
+
+        .task-card {
+            background: rgba(20, 30, 50, 0.8);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            border: 1px solid rgba(79, 195, 247, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .task-card:hover {
+            border-color: #4fc3f7;
+            transform: scale(1.02);
+            box-shadow: 0 5px 20px rgba(79, 195, 247, 0.3);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin: 5px;
+        }
+
+        .status-pending { background: rgba(255, 152, 0, 0.3); color: #ff9800; }
+        .status-in-progress { background: rgba(33, 150, 243, 0.3); color: #2196f3; }
+        .status-completed { background: rgba(76, 175, 80, 0.3); color: #4caf50; }
+        .status-overdue { background: rgba(244, 67, 54, 0.3); color: #f44336; }
+        .status-verified { background: rgba(156, 39, 176, 0.3); color: #9c27b0; }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .payment-card {
+            background: rgba(20, 30, 50, 0.8);
+            padding: 25px;
+            border-radius: 12px;
+            border: 2px solid rgba(79, 195, 247, 0.2);
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .payment-card:hover {
+            border-color: #4fc3f7;
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(79, 195, 247, 0.4);
+        }
+
+        .payment-card.selected {
+            border-color: #4caf50;
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        .activity-log {
+            max-height: 400px;
+            overflow-y: auto;
+            background: rgba(20, 30, 50, 0.6);
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid rgba(79, 195, 247, 0.2);
+        }
+
+        .log-entry {
+            padding: 10px;
+            margin: 5px 0;
+            background: rgba(30, 40, 70, 0.6);
+            border-radius: 8px;
+            border-left: 3px solid #4fc3f7;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 25px;
+            background: rgba(20, 30, 50, 0.8);
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            border-radius: 15px;
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: rgba(20, 30, 50, 0.8);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(79, 195, 247, 0.2);
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #4fc3f7;
+            margin-bottom: 10px;
+        }
+
+        .commission-tracker {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.2), rgba(139, 195, 74, 0.2));
+            border: 2px solid #4caf50;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .commission-amount {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #4caf50;
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: rgba(76, 175, 80, 0.9);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            display: none;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar select, .filter-bar input {
+            padding: 8px 15px;
+            background: rgba(20, 30, 50, 0.8);
+            border: 1px solid rgba(79, 195, 247, 0.3);
+            color: #e0f7fa;
+            border-radius: 20px;
+        }
+
+        .audit-trail {
+            background: rgba(20, 30, 50, 0.6);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            border: 1px solid rgba(79, 195, 247, 0.2);
+        }
+
+        .audit-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(79, 195, 247, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5em; }
+            .container { padding: 10px; }
+            .section { padding: 20px; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .payment-methods { grid-template-columns: 1fr; }
+        }
+    </style>
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AGT Collection Task System</h1>
+            <div class="subtitle">Tomorrow's World Order - Secure Collector Portal</div>
+            <p style="color: #81d4fa; font-size: 1.1em; margin-top: 15px;">
+                Advanced GeneticSynthesis Technology - Global Collection Management
+            </p>
+        </header>
+
+        <!-- Login Section -->
+        <section id="loginSection" class="section">
+            <h2>🔐 Collector Secure Login</h2>
+            <div class="login-form">
+                <form id="collectorLoginForm" onsubmit="handleLogin(event)">
+                    <div class="input-group">
+                        <label for="walletAddress">Wallet Address (J6/J8 prefix required):</label>
+                        <input type="text" id="walletAddress" name="walletAddress" 
+                               pattern="^(J6|J8)" required 
+                               placeholder="J6xxxxxxxxx or J8xxxxxxxxx">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="collectorPassword">Access Code:</label>
+                        <input type="password" id="collectorPassword" name="password" 
+                               required placeholder="Enter your collector access code">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="assignedCountry">Assigned Country:</label>
+                        <select id="assignedCountry" name="country" required>
+                            <option value="">Select your assigned country...</option>
+                            <option value="China">China</option>
+                            <option value="India">India</option>
+                            <option value="United States">United States</option>
+                            <option value="Indonesia">Indonesia</option>
+                            <option value="Pakistan">Pakistan</option>
+                            <option value="Nigeria">Nigeria</option>
+                            <option value="Brazil">Brazil</option>
+                            <option value="Bangladesh">Bangladesh</option>
+                            <option value="Russia">Russia</option>
+                            <option value="Mexico">Mexico</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit">Login to Collection Portal</button>
+                </form>
+                
+                <div id="loginStatus" style="margin-top: 20px; padding: 15px; 
+                     background: rgba(20, 30, 50, 0.8); border-radius: 10px; 
+                     border: 1px solid rgba(79, 195, 247, 0.2); display: none;"></div>
+            </div>
+        </section>
+
+        <!-- Dashboard Section -->
+        <div id="dashboardSection" class="dashboard">
+            <!-- Collector Overview -->
+            <section class="section">
+                <h2>📊 Collection Dashboard</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalAssigned">$0</div>
+                        <div>Total Assigned Value</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="collectedAmount">$0</div>
+                        <div>Amount Collected</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="commissionEarned">$0</div>
+                        <div>Commission Earned</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="pendingTasks">0</div>
+                        <div>Pending Tasks</div>
+                    </div>
+                </div>
+                
+                <div class="commission-tracker">
+                    <h3>Commission Tracking</h3>
+                    <div class="commission-amount" id="potentialCommission">$0</div>
+                    <p>Potential Commission at <span id="currentRate">5%</span></p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="collectionProgress" style="width: 0%;">
+                            0%
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Task Management -->
+            <section class="section">
+                <h2>📋 Collection Tasks</h2>
+                <div class="filter-bar">
+                    <select id="statusFilter" onchange="filterTasks()">
+                        <option value="all">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                        <option value="overdue">Overdue</option>
+                    </select>
+                    <select id="priorityFilter" onchange="filterTasks()">
+                        <option value="all">All Priorities</option>
+                        <option value="high">High Priority</option>
+                        <option value="medium">Medium Priority</option>
+                        <option value="low">Low Priority</option>
+                    </select>
+                    <input type="text" placeholder="Search tasks..." id="searchFilter" onkeyup="filterTasks()">
+                    <button onclick="addNewTask()">➕ Add Task</button>
+                </div>
+                
+                <div id="taskList">
+                    <!-- Tasks will be populated here -->
+                </div>
+            </section>
+
+            <!-- Payment Processing -->
+            <section class="section">
+                <h2>💳 Payment Processing</h2>
+                <div class="payment-methods">
+                    <div class="payment-card" onclick="selectPaymentMethod('stripe')" id="stripeCard">
+                        <h3>🔵 Stripe Processing</h3>
+                        <p>Credit/Debit Cards<br>Digital Wallets</p>
+                        <div style="margin-top: 15px;">
+                            <stripe-buy-button
+                                buy-button-id="buy_btn_1SRJRlGZvDuiqgOEqk434sln"
+                                publishable-key="pk_live_51SRIXVGZvDuiqgOEm52B8spXYx5nBccSCYqvNfC5kwa2pNMpAaFys188ABFSulny24lOkO8KbGSo38ZN00L1bSX800ZKPfVB7Q">
+                            </stripe-buy-button>
+                        </div>
+                    </div>
+                    
+                    <div class="payment-card" onclick="selectPaymentMethod('bitcoinayt')" id="bitcoinaytCard">
+                        <h3>👁️ Bitcoinayt Eyes</h3>
+                        <p>Biometric Payment<br>Chip Authentication</p>
+                        <button onclick="processBitcoinaytPayment()" style="margin-top: 10px;">
+                            Process Payment
+                        </button>
+                    </div>
+                    
+                    <div class="payment-card" onclick="selectPaymentMethod('bank')" id="bankCard">
+                        <h3>🏦 Bank Transfer</h3>
+                        <p>Wire Transfer<br>ACH/EFT Processing</p>
+                        <button onclick="processBankTransfer()" style="margin-top: 10px;">
+                            Initiate Transfer
+                        </button>
+                    </div>
+                    
+                    <div class="payment-card" onclick="selectPaymentMethod('crypto')" id="cryptoCard">
+                        <h3>🪙 Cryptocurrency</h3>
+                        <p>Bitcoin, Ethereum<br>USDT, USDC</p>
+                        <button onclick="processCryptoPayment()" style="margin-top: 10px;">
+                            Pay with Crypto
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="paymentStatus" style="margin-top: 20px; padding: 15px; 
+                     background: rgba(20, 30, 50, 0.8); border-radius: 10px; 
+                     border: 1px solid rgba(79, 195, 247, 0.2); display: none;"></div>
+            </section>
+
+            <!-- Activity Log -->
+            <section class="section">
+                <h2>📜 Activity Log & Audit Trail</h2>
+                <div class="filter-bar">
+                    <select id="logFilter" onchange="filterLogs()">
+                        <option value="all">All Activities</option>
+                        <option value="login">Logins</option>
+                        <option value="payment">Payments</option>
+                        <option value="task">Task Updates</option>
+                        <option value="commission">Commission</option>
+                    </select>
+                    <button onclick="exportLogs()">📥 Export Logs</button>
+                    <button onclick="clearLogs()">🗑️ Clear Old Logs</button>
+                </div>
+                
+                <div class="activity-log" id="activityLog">
+                    <!-- Activity logs will be populated here -->
+                </div>
+            </section>
+
+            <!-- Commission Dashboard -->
+            <section class="section">
+                <h2>💰 Commission Management</h2>
+                <div class="commission-tracker">
+                    <h3>Commission Breakdown</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 20px 0;">
+                        <div>
+                            <strong>Total Commission:</strong><br>
+                            <span id="totalCommission" style="font-size: 1.5em; color: #4caf50;">$0</span>
+                        </div>
+                        <div>
+                            <strong>Paid Commission:</strong><br>
+                            <span id="paidCommission" style="font-size: 1.5em; color: #2196f3;">$0</span>
+                        </div>
+                        <div>
+                            <strong>Pending Commission:</strong><br>
+                            <span id="pendingCommission" style="font-size: 1.5em; color: #ff9800;">$0</span>
+                        </div>
+                        <div>
+                            <strong>Next Payment Date:</strong><br>
+                            <span id="nextPaymentDate" style="font-size: 1.2em; color: #e0f7fa;">TBD</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="requestCommissionPayment()">Request Commission Payment</button>
+                    <button onclick="viewCommissionHistory()">View Payment History</button>
+                    <button onclick="downloadCommissionStatement()">Download Statement</button>
+                </div>
+            </section>
+
+            <!-- Logout Button -->
+            <div style="text-align: center; margin: 30px 0;">
+                <button onclick="logout()" style="background: linear-gradient(45deg, #f44336, #d32f2f);">
+                    🔒 Secure Logout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+
+    <script>
+        // Global variables
+        let currentCollector = null;
+        let collectionTasks = [];
+        let activityLogs = [];
+        let selectedPaymentMethod = null;
+
+        // Country data with real populations
+        const countryData = {
+            "China": { population: 1409670000, agtValue: 140967000000 },
+            "India": { population: 1404910000, agtValue: 140491000000 },
+            "United States": { population: 335893238, agtValue: 33589323800 },
+            "Indonesia": { population: 281603800, agtValue: 28160380000 },
+            "Pakistan": { population: 241499431, agtValue: 24149943100 },
+            "Nigeria": { population: 223800000, agtValue: 22380000000 },
+            "Brazil": { population: 203080756, agtValue: 20308075600 },
+            "Bangladesh": { population: 169828911, agtValue: 16982891100 },
+            "Russia": { population: 146150789, agtValue: 14615078900 },
+            "Mexico": { population: 129713690, agtValue: 12971369000 }
+        };
+
+        // Initialize the system
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSampleData();
+            loadActivityLogs();
+        });
+
+        // Handle collector login
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const walletAddress = formData.get('walletAddress');
+            const password = formData.get('password');
+            const country = formData.get('country');
+            
+            // Validate wallet address format
+            if (!walletAddress.startsWith('J6') && !walletAddress.startsWith('J8')) {
+                showLoginStatus('Invalid wallet address. Must start with J6 or J8.', 'error');
+                return;
+            }
+            
+            // Simulate authentication (in real system, this would verify against database)
+            if (password.length < 6) {
+                showLoginStatus('Invalid access code. Please check your credentials.', 'error');
+                return;
+            }
+            
+            // Successful login
+            currentCollector = {
+                walletAddress: walletAddress,
+                country: country,
+                loginTime: new Date(),
+                commissionRate: 5
+            };
+            
+            // Log the login
+            addActivityLog('login', `Collector logged in from ${country}`, walletAddress);
+            
+            // Show dashboard
+            showLoginStatus('Login successful! Redirecting to dashboard...', 'success');
+            
+            setTimeout(() => {
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('dashboardSection').style.display = 'block';
+                initializeDashboard();
+            }, 2000);
+        }
+
+        function showLoginStatus(message, type) {
+            const statusDiv = document.getElementById('loginStatus');
+            statusDiv.style.display = 'block';
+            statusDiv.innerHTML = `
+                <div style="color: ${type === 'error' ? '#f44336' : '#4caf50'}; font-weight: bold;">
+                    ${type === 'error' ? '❌' : '✅'} ${message}
+                </div>
+            `;
+        }
+
+        function initializeDashboard() {
+            updateCollectorStats();
+            loadTasks();
+            updateCommissionDisplay();
+        }
+
+        function updateCollectorStats() {
+            if (!currentCollector) return;
+            
+            const countryInfo = countryData[currentCollector.country];
+            const totalAssigned = countryInfo.agtValue;
+            const commissionRate = 5; // Default commission rate
+            const potentialCommission = totalAssigned * (commissionRate / 100);
+            
+            document.getElementById('totalAssigned').textContent = `$${totalAssigned.toLocaleString()}`;
+            document.getElementById('potentialCommission').textContent = `$${potentialCommission.toLocaleString()}`;
+            document.getElementById('currentRate').textContent = `${commissionRate}%`;
+            
+            // Simulate some collected amount
+            const collectedAmount = Math.floor(totalAssigned * 0.15); // 15% collected
+            const commissionEarned = collectedAmount * (commissionRate / 100);
+            
+            document.getElementById('collectedAmount').textContent = `$${collectedAmount.toLocaleString()}`;
+            document.getElementById('commissionEarned').textContent = `$${commissionEarned.toLocaleString()}`;
+            document.getElementById('pendingTasks').textContent = '5';
+            
+            // Update progress bar
+            const progressPercent = (collectedAmount / totalAssigned) * 100;
+            const progressFill = document.getElementById('collectionProgress');
+            progressFill.style.width = `${progressPercent}%`;
+            progressFill.textContent = `${progressPercent.toFixed(1)}%`;
+            
+            // Update commission breakdown
+            document.getElementById('totalCommission').textContent = `$${potentialCommission.toLocaleString()}`;
+            document.getElementById('paidCommission').textContent = `$${commissionEarned.toLocaleString()}`;
+            document.getElementById('pendingCommission').textContent = `$${(potentialCommission - commissionEarned).toLocaleString()}`;
+            
+            // Set next payment date (30 days from now)
+            const nextPayment = new Date();
+            nextPayment.setDate(nextPayment.getDate() + 30);
+            document.getElementById('nextPaymentDate').textContent = nextPayment.toLocaleDateString();
+        }
+
+        function loadTasks() {
+            collectionTasks = [
+                {
+                    id: 1,
+                    title: 'Initial Government Contact',
+                    description: 'Establish contact with Ministry of Health for AGT implementation',
+                    status: 'completed',
+                    priority: 'high',
+                    deadline: '2024-03-15',
+                    assignedTo: currentCollector.walletAddress,
+                    country: currentCollector.country,
+                    value: 1000000,
+                    commission: 50000
+                },
+                {
+                    id: 2,
+                    title: 'Population Data Verification',
+                    description: 'Verify and validate citizen population data (21+ years)',
+                    status: 'in-progress',
+                    priority: 'high',
+                    deadline: '2024-03-20',
+                    assignedTo: currentCollector.walletAddress,
+                    country: currentCollector.country,
+                    value: 500000,
+                    commission: 25000
+                },
+                {
+                    id: 3,
+                    title: 'Payment Gateway Setup',
+                    description: 'Configure payment processing for government transactions',
+                    status: 'pending',
+                    priority: 'medium',
+                    deadline: '2024-03-25',
+                    assignedTo: currentCollector.walletAddress,
+                    country: currentCollector.country,
+                    value: 750000,
+                    commission: 37500
+                },
+                {
+                    id: 4,
+                    title: 'Legal Framework Agreement',
+                    description: 'Finalize legal agreement with government officials',
+                    status: 'pending',
+                    priority: 'high',
+                    deadline: '2024-04-01',
+                    assignedTo: currentCollector.walletAddress,
+                    country: currentCollector.country,
+                    value: 2000000,
+                    commission: 100000
+                },
+                {
+                    id: 5,
+                    title: 'AGT Distribution Planning',
+                    description: 'Plan distribution logistics for 8000AGT technology',
+                    status: 'pending',
+                    priority: 'medium',
+                    deadline: '2024-04-10',
+                    assignedTo: currentCollector.walletAddress,
+                    country: currentCollector.country,
+                    value: 1500000,
+                    commission: 75000
+                }
+            ];
+            
+            displayTasks();
+        }
+
+        function displayTasks() {
+            const taskList = document.getElementById('taskList');
+            taskList.innerHTML = '';
+            
+            collectionTasks.forEach(task => {
+                const taskCard = document.createElement('div');
+                taskCard.className = 'task-card';
+                
+                taskCard.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div style="flex: 1;">
+                            <h3 style="color: #4fc3f7; margin-bottom: 10px;">${task.title}</h3>
+                            <p style="margin-bottom: 10px;">${task.description}</p>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0;">
+                                <div><strong>Status:</strong> <span class="status-badge status-${task.status}">${task.status}</span></div>
+                                <div><strong>Priority:</strong> ${task.priority.toUpperCase()}</div>
+                                <div><strong>Deadline:</strong> ${task.deadline}</div>
+                                <div><strong>Value:</strong> $${task.value.toLocaleString()}</div>
+                                <div><strong>Commission:</strong> $${task.commission.toLocaleString()}</div>
+                            </div>
+                        </div>
+                        <div style="margin-left: 20px;">
+                            <button onclick="updateTaskStatus(${task.id})" style="font-size: 0.9em; padding: 8px 15px;">
+                                Update Status
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                taskList.appendChild(taskCard);
+            });
+        }
+
+        function updateTaskStatus(taskId) {
+            const task = collectionTasks.find(t => t.id === taskId);
+            if (!task) return;
+            
+            // Cycle through status options
+            const statusCycle = ['pending', 'in-progress', 'completed'];
+            const currentIndex = statusCycle.indexOf(task.status);
+            task.status = statusCycle[(currentIndex + 1) % statusCycle.length];
+            
+            // Log the status update
+            addActivityLog('task', `Task "${task.title}" status updated to ${task.status}`, currentCollector.walletAddress);
+            
+            // Show notification
+            showNotification(`Task status updated to ${task.status}`);
+            
+            // Refresh display
+            displayTasks();
+            updateCollectorStats();
+        }
+
+        function filterTasks() {
+            const statusFilter = document.getElementById('statusFilter').value;
+            const priorityFilter = document.getElementById('priorityFilter').value;
+            const searchFilter = document.getElementById('searchFilter').value.toLowerCase();
+            
+            let filteredTasks = collectionTasks;
+            
+            if (statusFilter !== 'all') {
+                filteredTasks = filteredTasks.filter(task => task.status === statusFilter);
+            }
+            
+            if (priorityFilter !== 'all') {
+                filteredTasks = filteredTasks.filter(task => task.priority === priorityFilter);
+            }
+            
+            if (searchFilter) {
+                filteredTasks = filteredTasks.filter(task => 
+                    task.title.toLowerCase().includes(searchFilter) ||
+                    task.description.toLowerCase().includes(searchFilter)
+                );
+            }
+            
+            // Display filtered tasks
+            const taskList = document.getElementById('taskList');
+            if (filteredTasks.length === 0) {
+                taskList.innerHTML = '<p style="text-align: center; color: #999;">No tasks found matching your filters.</p>';
+                return;
+            }
+            
+            taskList.innerHTML = '';
+            filteredTasks.forEach(task => {
+                const taskCard = document.createElement('div');
+                taskCard.className = 'task-card';
+                
+                taskCard.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div style="flex: 1;">
+                            <h3 style="color: #4fc3f7; margin-bottom: 10px;">${task.title}</h3>
+                            <p style="margin-bottom: 10px;">${task.description}</p>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0;">
+                                <div><strong>Status:</strong> <span class="status-badge status-${task.status}">${task.status}</span></div>
+                                <div><strong>Priority:</strong> ${task.priority.toUpperCase()}</div>
+                                <div><strong>Deadline:</strong> ${task.deadline}</div>
+                                <div><strong>Value:</strong> $${task.value.toLocaleString()}</div>
+                                <div><strong>Commission:</strong> $${task.commission.toLocaleString()}</div>
+                            </div>
+                        </div>
+                        <div style="margin-left: 20px;">
+                            <button onclick="updateTaskStatus(${task.id})" style="font-size: 0.9em; padding: 8px 15px;">
+                                Update Status
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                taskList.appendChild(taskCard);
+            });
+        }
+
+        function addNewTask() {
+            const title = prompt('Enter task title:');
+            if (!title) return;
+            
+            const description = prompt('Enter task description:');
+            if (!description) return;
+            
+            const newTask = {
+                id: collectionTasks.length + 1,
+                title: title,
+                description: description,
+                status: 'pending',
+                priority: 'medium',
+                deadline: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                assignedTo: currentCollector.walletAddress,
+                country: currentCollector.country,
+                value: 100000,
+                commission: 5000
+            };
+            
+            collectionTasks.push(newTask);
+            addActivityLog('task', `New task "${title}" created`, currentCollector.walletAddress);
+            
+            displayTasks();
+            showNotification('New task added successfully!');
+        }
+
+        function selectPaymentMethod(method) {
+            // Remove previous selection
+            document.querySelectorAll('.payment-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Add selection to clicked card
+            document.getElementById(method + 'Card').classList.add('selected');
+            selectedPaymentMethod = method;
+            
+            addActivityLog('payment', `Payment method selected: ${method}`, currentCollector.walletAddress);
+            showNotification(`${method.charAt(0).toUpperCase() + method.slice(1)} payment method selected`);
+        }
+
+        function processBitcoinaytPayment() {
+            const messageDiv = document.getElementById('paymentStatus');
+            messageDiv.style.display = 'block';
+            messageDiv.innerHTML = `
+                <div class="loading-spinner"></div>
+                <p>🔍 Initializing Bitcoinayt Eyes Payment System...</p>
+                <p>🎯 Scanning for biometric authentication...</p>
+                <p>🔐 Verifying chip signature...</p>
+            `;
+            
+            setTimeout(() => {
+                messageDiv.innerHTML = `
+                    <div style="color: #4caf50; font-weight: bold; font-size: 1.2em;">
+                        ✅ Bitcoinayt Payment Initiated Successfully!
+                    </div>
+                    <p><strong>Transaction ID:</strong> BXT${Date.now().toString(36)}</p>
+                    <p><strong>Authentication:</strong> Biometric Verified</p>
+                    <p><strong>Status:</strong> Awaiting Government Confirmation</p>
+                    <p><strong>Expected Completion:</strong> 2-3 business days</p>
+                `;
+                
+                addActivityLog('payment', 'Bitcoinayt payment processed - pending confirmation', currentCollector.walletAddress);
+                showNotification('Bitcoinayt payment submitted successfully!');
+            }, 3000);
+        }
+
+        function processBankTransfer() {
+            const messageDiv = document.getElementById('paymentStatus');
+            messageDiv.style.display = 'block';
+            messageDiv.innerHTML = `
+                <div class="loading-spinner"></div>
+                <p>🏦 Initiating Bank Transfer...</p>
+                <p>📋 Generating transfer instructions...</p>
+            `;
+            
+            setTimeout(() => {
+                messageDiv.innerHTML = `
+                    <div style="color: #4caf50; font-weight: bold; font-size: 1.2em;">
+                        ✅ Bank Transfer Instructions Generated!
+                    </div>
+                    <p><strong>Transfer ID:</strong> BT${Date.now().toString(36)}</p>
+                    <p><strong>Beneficiary:</strong> Tomorrow's World Order</p>
+                    <p><strong>Account:</strong> TWOGlobal2024</p>
+                    <p><strong>Routing:</strong> 021000021</p>
+                    <p><strong>Reference:</strong> AGT-${currentCollector.country}</p>
+                    <p style="margin-top: 10px;"><strong>Status:</strong> Awaiting transfer completion</p>
+                `;
+                
+                addActivityLog('payment', 'Bank transfer initiated', currentCollector.walletAddress);
+                showNotification('Bank transfer instructions generated!');
+            }, 2500);
+        }
+
+        function processCryptoPayment() {
+            const messageDiv = document.getElementById('paymentStatus');
+            messageDiv.style.display = 'block';
+            messageDiv.innerHTML = `
+                <div class="loading-spinner"></div>
+                <p>🪙 Generating cryptocurrency payment addresses...</p>
+                <p>⛓️ Creating secure transaction...</p>
+            `;
+            
+            setTimeout(() => {
+                messageDiv.innerHTML = `
+                    <div style="color: #4caf50; font-weight: bold; font-size: 1.2em;">
+                        ✅ Crypto Payment Addresses Generated!
+                    </div>
+                    <p><strong>Transaction ID:</strong> CRP${Date.now().toString(36)}</p>
+                    <p><strong>Bitcoin (BTC):</strong> 1AGT8TW0Order7X9b2cD4e5F6g7h</p>
+                    <p><strong>Ethereum (ETH):</strong> 0xAGT8TW0Order7X9b2cD4e5F6g7h</p>
+                    <p><strong>USDT (TRC20):</strong> TXYZagT8TW0Order7X9b2cD4e5F6g7h</p>
+                    <p style="margin-top: 10px;"><strong>Status:</strong> Awaiting blockchain confirmation</p>
+                `;
+                
+                addActivityLog('payment', 'Cryptocurrency payment addresses generated', currentCollector.walletAddress);
+                showNotification('Crypto payment addresses ready!');
+            }, 2500);
+        }
+
+        function addActivityLog(type, message, wallet) {
+            const log = {
+                timestamp: new Date().toISOString(),
+                type: type,
+                message: message,
+                wallet: wallet,
+                collector: currentCollector.country
+            };
+            
+            activityLogs.unshift(log);
+            
+            // Keep only last 100 logs
+            if (activityLogs.length > 100) {
+                activityLogs = activityLogs.slice(0, 100);
+            }
+            
+            displayActivityLogs();
+        }
+
+        function displayActivityLogs() {
+            const logDiv = document.getElementById('activityLog');
+            const filter = document.getElementById('logFilter').value;
+            
+            let filteredLogs = activityLogs;
+            if (filter !== 'all') {
+                filteredLogs = activityLogs.filter(log => log.type === filter);
+            }
+            
+            const html = filteredLogs.slice(0, 20).map(log => `
+                <div class="log-entry">
+                    <div style="display: flex; justify-content: space-between;">
+                        <strong>${new Date(log.timestamp).toLocaleString()}</strong>
+                        <span class="status-badge status-${log.type}">${log.type.toUpperCase()}</span>
+                    </div>
+                    <div style="margin: 5px 0;">${log.message}</div>
+                    <div style="font-size: 0.9em; color: #999;">
+                        Wallet: ${log.wallet} | Country: ${log.collector}
+                    </div>
+                </div>
+            `).join('');
+            
+            logDiv.innerHTML = html || '<p style="text-align: center; color: #999;">No activity logs found.</p>';
+        }
+
+        function filterLogs() {
+            displayActivityLogs();
+        }
+
+        function loadActivityLogs() {
+            // Load sample logs for demonstration
+            activityLogs = [
+                {
+                    timestamp: new Date().toISOString(),
+                    type: 'login',
+                    message: 'System initialized',
+                    wallet: 'System',
+                    collector: 'Global'
+                }
+            ];
+            
+            displayActivityLogs();
+        }
+
+        function exportLogs() {
+            const csvContent = [
+                ['Timestamp', 'Type', 'Message', 'Wallet', 'Country'],
+                ...activityLogs.map(log => [
+                    new Date(log.timestamp).toLocaleString(),
+                    log.type,
+                    log.message,
+                    log.wallet,
+                    log.collector
+                ])
+            ].map(row => row.join(',')).join('\n');
+            
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `agt_collection_logs_${Date.now()}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+            
+            showNotification('Activity logs exported successfully!');
+        }
+
+        function clearLogs() {
+            if (confirm('Are you sure you want to clear old activity logs? This action cannot be undone.')) {
+                activityLogs = activityLogs.slice(0, 10); // Keep only last 10
+                displayActivityLogs();
+                showNotification('Old activity logs cleared!');
+            }
+        }
+
+        function updateCommissionDisplay() {
+            // This would fetch real commission data from backend
+            // For demo, we'll use calculated values
+        }
+
+        function requestCommissionPayment() {
+            addActivityLog('commission', 'Commission payment requested', currentCollector.walletAddress);
+            showNotification('Commission payment request submitted! Processing within 5 business days.');
+        }
+
+        function viewCommissionHistory() {
+            showNotification('Commission history feature coming soon!');
+        }
+
+        function downloadCommissionStatement() {
+            const statement = {
+                collector: currentCollector.country,
+                wallet: currentCollector.walletAddress,
+                period: new Date().toLocaleDateString(),
+                totalCommission: document.getElementById('totalCommission').textContent,
+                paidCommission: document.getElementById('paidCommission').textContent,
+                pendingCommission: document.getElementById('pendingCommission').textContent,
+                nextPaymentDate: document.getElementById('nextPaymentDate').textContent
+            };
+            
+            const pdfContent = `
+AGT COMMISSION STATEMENT
+=======================
+Collector: ${statement.collector}
+Wallet: ${statement.wallet}
+Period: ${statement.period}
+
+COMMISSION BREAKDOWN:
+--------------------
+Total Commission: ${statement.totalCommission}
+Paid Commission: ${statement.paidCommission}
+Pending Commission: ${statement.pendingCommission}
+Next Payment Date: ${statement.nextPaymentDate}
+
+Generated on: ${new Date().toLocaleString()}
+Tomorrow's World Order - AGT Global Payment System
+            `;
+            
+            const blob = new Blob([pdfContent], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `agt_commission_statement_${Date.now()}.txt`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+            
+            showNotification('Commission statement downloaded!');
+        }
+
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                addActivityLog('login', `Collector logged out from ${currentCollector.country}`, currentCollector.walletAddress);
+                
+                currentCollector = null;
+                document.getElementById('dashboardSection').style.display = 'none';
+                document.getElementById('loginSection').style.display = 'block';
+                document.getElementById('collectorLoginForm').reset();
+                document.getElementById('loginStatus').style.display = 'none';
+                
+                showNotification('Logged out successfully!');
+            }
+        }
+
+        function initializeSampleData() {
+            // This would typically load from a backend database
+            // For demo purposes, we're using in-memory data
+        }
+
+    </script>
+</body>
+  </html>
+   s <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomorrow's World Order - AGT Global Payment System</title>
+    <script async src="https://js.stripe.com/v3/buy-button.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f36 50%, #2d1b69 100%);
+            color: #e0f7fa;
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(79, 195, 247, 0.3);
+        }
+
+        h1 {
+            font-size: 3.5em;
+            background: linear-gradient(45deg, #4fc3f7, #29b6f6, #0288d1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px rgba(79, 195, 247, 0.5);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: brightness(1); }
+            to { filter: brightness(1.2); }
+        }
+
+        .subtitle {
+            font-size: 1.4em;
+            color: #81d4fa;
+            margin-bottom: 10px;
+        }
+
+        .section {
+            background: rgba(30, 40, 70, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 25px 0;
+            border: 1px solid rgba(79, 195, 247, 0.3);
+            backdrop-filter: blur(5px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(79, 195, 247, 0.2);
+        }
+
+        h2 {
+            color: #4fc3f7;
+            margin-bottom: 20px;
+            font-size: 2em;
+            border-bottom: 2px solid rgba(79, 195, 247, 0.3);
+            padding-bottom: 10px;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .price-card {
+            background: rgba(20, 30, 50, 0.8);
+            padding: 25px;
+            border-radius: 12px;
+            border: 2px solid rgba(79, 195, 247, 0.2);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .price-card:hover {
+            border-color: #4fc3f7;
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(79, 195, 247, 0.4);
+        }
+
+        .price-tag {
+            font-size: 2.5em;
+            font-weight: bold;
+            background: linear-gradient(45deg, #4caf50, #8bc34a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 15px 0;
+        }
+
+        button {
+            background: linear-gradient(45deg, #0288d1, #0277bd);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            margin: 10px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(2, 136, 209, 0.3);
+        }
+
+        button:hover {
+            background: linear-gradient(45deg, #0277bd, #01579b);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(2, 136, 209, 0.5);
+        }
+
+        button:disabled {
+            background: #555;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .country-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: rgba(20, 30, 50, 0.6);
+        }
+
+        .country-table th,
+        .country-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(79, 195, 247, 0.2);
+        }
+
+        .country-table th {
+            background: rgba(2, 136, 209, 0.3);
+            font-weight: bold;
+            color: #4fc3f7;
+        }
+
+        .country-table tr:hover {
+            background: rgba(79, 195, 247, 0.1);
+        }
+
+        .wallet-input {
+            background: rgba(20, 30, 50, 0.8);
+            border: 2px solid rgba(79, 195, 247, 0.3);
+            color: #e0f7fa;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1em;
+            width: 100%;
+            max-width: 400px;
+            margin: 10px 0;
+        }
+
+        .wallet-input:focus {
+            outline: none;
+            border-color: #4fc3f7;
+            box-shadow: 0 0 15px rgba(79, 195, 247, 0.3);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin: 5px;
+        }
+
+        .status-pending { background: rgba(255, 152, 0, 0.3); color: #ff9800; }
+        .status-paid { background: rgba(76, 175, 80, 0.3); color: #4caf50; }
+        .status-overdue { background: rgba(244, 67, 54, 0.3); color: #f44336; }
+        .status-collecting { background: rgba(156, 39, 176, 0.3); color: #9c27b0; }
+
+        .utilities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            gap: 8px;
+            margin: 20px 0;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+            background: rgba(20, 30, 50, 0.5);
+            border-radius: 10px;
+        }
+
+        .utility-btn {
+            width: 100%;
+            height: 50px;
+            background: linear-gradient(135deg, #455a64, #37474f);
+            color: white;
+            border: 1px solid rgba(79, 195, 247, 0.2);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8em;
+            transition: all 0.3s ease;
+        }
+
+        .utility-btn:hover {
+            background: linear-gradient(135deg, #546e7a, #455a64);
+            transform: scale(1.1);
+        }
+
+        .utility-btn.active {
+            background: linear-gradient(135deg, #4caf50, #66bb6a);
+            border-color: #4caf50;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .eyes-payment-section {
+            background: linear-gradient(135deg, rgba(50, 60, 90, 0.9), rgba(69, 39, 160, 0.9));
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            border: 2px solid #ff9800;
+            text-align: center;
+        }
+
+        .card-image {
+            width: 280px;
+            height: 180px;
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            border: 3px solid #444;
+            border-radius: 15px;
+            margin: 30px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #bbb;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .chip {
+            width: 60px;
+            height: 45px;
+            background: linear-gradient(45deg, #ffd700, #ffed4e, #ffd700);
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            border-radius: 6px;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.6);
+            border: 2px solid #b8860b;
+        }
+
+        .collector-ad {
+            background: linear-gradient(135deg, rgba(255, 152, 0, 0.2), rgba(255, 87, 34, 0.2));
+            border: 2px solid #ff9800;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .commission-display {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ffd700;
+            margin: 15px 0;
+        }
+
+        .contact-info {
+            background: rgba(20, 30, 50, 0.7);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 1px solid rgba(79, 195, 247, 0.2);
+        }
+
+        .website-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .website-link {
+            background: linear-gradient(45deg, #7b1fa2, #9c27b0);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(156, 39, 176, 0.3);
+        }
+
+        .website-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(156, 39, 176, 0.5);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: rgba(20, 30, 50, 0.8);
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            border-radius: 15px;
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1f36, #2d1b69);
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 90%;
+            border: 2px solid rgba(79, 195, 247, 0.5);
+            text-align: center;
+        }
+
+        .commission-calculator {
+            background: rgba(20, 30, 50, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 1px solid rgba(79, 195, 247, 0.2);
+        }
+
+        .commission-result {
+            font-size: 1.2em;
+            color: #4caf50;
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(76, 175, 80, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5em; }
+            .container { padding: 10px; }
+            .section { padding: 20px; }
+            .pricing-grid { grid-template-columns: 1fr; }
+        }
+
+        .loading-spinner {
+            border: 4px solid rgba(79, 195, 247, 0.3);
+            border-top: 4px solid #4fc3f7;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Tomorrow's World Order</h1>
+            <div class="subtitle">AGT Global Payment System - Advanced GeneticSynthesis Technology</div>
+            <p style="color: #81d4fa; font-size: 1.1em; margin-top: 15px;">
+                The Cure for Death - Mandatory Global Health Initiative
+            </p>
+        </header>
+
+        <!-- Stripe Payment Section -->
+        <section class="section">
+            <h2>🌍 Global AGT Payment Processing</h2>
+            <p style="font-size: 1.2em; margin-bottom: 20px;">
+                All governments must pay $100 per citizen (21+ years) for AGT treatment through their national health system.
+                Millionaires and billionaires are exempt from government funding and must pay privately.
+            </p>
+            
+            <div style="text-align: center; margin: 30px 0;">
+                <stripe-buy-button
+                    buy-button-id="buy_btn_1SRJRlGZvDuiqgOEqk434sln"
+                    publishable-key="pk_live_51SRIXVGZvDuiqgOEm52B8spXYx5nBccSCYqvNfC5kwa2pNMpAaFys188ABFSulny24lOkO8KbGSo38ZN00L1bSX800ZKPfVB7Q">
+                </stripe-buy-button>
+            </div>
+        </section>
+
+        <!-- Government Invoicing System -->
+        <section class="section">
+            <h2>📊 Government Invoicing System - Real 2024 Data</h2>
+            <div class="commission-display" id="globalTotal">
+                Total Global Invoice: Calculating...
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="globalProgress" style="width: 0%;">
+                    0%
+                </div>
+            </div>
+
+            <div class="commission-calculator">
+                <h3>Commission Calculator</h3>
+                <label>Commission Rate (%):</label>
+                <input type="range" id="commissionRate" min="2" max="8" value="5" style="width: 100%; margin: 10px 0;">
+                <div>Current Rate: <span id="rateDisplay">5%</span></div>
+                <button onclick="calculateGlobalCommission()">Calculate Global Commission</button>
+                <div id="commissionResult" class="commission-result" style="display: none;"></div>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table class="country-table" id="countryTable">
+                    <thead>
+                        <tr>
+                            <th>Country</th>
+                            <th>Population (2024)</th>
+                            <th>AGT Amount ($)</th>
+                            <th>Commission (5%)</th>
+                            <th>Net to TWO ($)</th>
+                            <th>Status</th>
+                            <th>Deadline</th>
+                            <th>Collector</th>
+                        </tr>
+                    </thead>
+                    <tbody id="countryTableBody">
+                        <!-- Countries will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="margin-top: 30px; text-align: center;">
+                <button onclick="generateAllInvoices()">Generate All Invoices</button>
+                <button onclick="sendPaymentReminders()">Send Payment Reminders</button>
+                <button onclick="exportInvoiceReport()">Export Report</button>
+                <button onclick="assignCollectors()">Assign Collectors</button>
+            </div>
+        </section>
+
+        <!-- Collector System -->
+        <section class="section">
+            <h2>🤝 Collector Recruitment & Management</h2>
+            <div class="collector-ad">
+                <h3 style="color: #ffd700; margin-bottom: 15px;">🔥 BECOME A COLLECTOR - EARN 2-8% COMMISSION! 🔥</h3>
+                <p style="font-size: 1.1em; margin-bottom: 15px;">
+                    Join Tomorrow's World Order as an authorized collector and earn substantial commissions 
+                    by collecting AGT payments from governments worldwide.
+                </p>
+                <div class="commission-display">
+                    Potential Earnings: $1.4M - $112M+ per country
+                </div>
+                <p>
+                    <strong>Benefits:</strong><br>
+                    • 2-8% commission on collected amounts<br>
+                    • One country per collector (138 opportunities)<br>
+                    • Global recognition and status<br>
+                    • Access to AGT technology at preferential rates<br>
+                    • Ongoing residual income opportunities
+                </p>
+                <button onclick="showCollectorRegistration()">Register as Collector</button>
+            </div>
+
+            <div id="collectorStats" style="margin-top: 30px;">
+                <h3>Active Collectors</h3>
+                <div id="collectorList">
+                    <!-- Collector list will be populated here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Wallet Management System -->
+        <section class="section">
+            <h2>💳 Wallet Address System</h2>
+            <p style="margin-bottom: 20px;">
+                All collectors must have wallet addresses starting with <strong>J6</strong> or <strong>J8</strong>.
+                These wallets are used for tracking collections and commission payments.
+            </p>
+            
+            <div style="max-width: 500px; margin: 0 auto;">
+                <input type="text" id="walletAddress" class="wallet-input" 
+                       placeholder="Enter wallet address (must start with J6 or J8)">
+                <button onclick="validateWallet()">Validate Wallet</button>
+                <button onclick="registerWallet()">Register for Collections</button>
+                
+                <div id="walletStatus" style="margin-top: 20px; padding: 15px; 
+                     background: rgba(20, 30, 50, 0.8); border-radius: 10px; 
+                     border: 1px solid rgba(79, 195, 247, 0.2);"></div>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <h3>Collection Tracking Dashboard</h3>
+                <div id="collectionLog" style="max-height: 400px; overflow-y: auto;">
+                    <!-- Collection log will be populated here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Utilities Locker System -->
+        <section class="section">
+            <h2>🔧 AGT Utilities Locker (128 Items)</h2>
+            <p style="margin-bottom: 20px;">
+                Base cost: $100. Each additional utility: +$1 (Total: $228 for all 128 utilities)
+            </p>
+            
+            <div class="utilities-grid" id="utilitiesGrid">
+                <!-- Utility buttons will be generated here -->
+            </div>
+            
+            <div style="text-align: center; margin: 20px 0;">
+                <div id="costDisplay" style="font-size: 1.3em; color: #4caf50; margin-bottom: 15px;">
+                    Utilities Activated: 0 | Total Cost: $100
+                </div>
+                <button id="requestBtn" onclick="speakRequestPhrase()" disabled>
+                    Speak Request Phrase
+                </button>
+            </div>
+            
+            <div id="messageArea" style="margin-top: 20px; padding: 15px; 
+                 background: rgba(20, 30, 50, 0.8); border-radius: 10px; 
+                 border: 1px solid rgba(79, 195, 247, 0.2); min-height: 60px;"></div>
+        </section>
+
+        <!-- Bitcoinayt Eyes Payment System -->
+        <section class="eyes-payment-section">
+            <h3>👁️ BITCOINAYT EYES PAYMENT SYSTEM</h3>
+            <p class="eyes-instruction">
+                1. Look at the <strong>chip</strong> on your physical bank card.<br>
+                2. Look back at this screen.<br>
+                3. Select your financial tier and confirm payment.
+            </p>
+            <div class="card-image">
+                <div class="chip"></div>
+            </div>
+            
+            <div class="pricing-grid">
+                <div class="price-card">
+                    <h4>General Public</h4>
+                    <div class="price-tag">$100</div>
+                    <p>Base 8000AGT<br>105 adjustments + 128 utilities</p>
+                    <button onclick="processEyesPayment(100, 'General Public')">
+                        Confirm Payment
+                    </button>
+                </div>
+                
+                <div class="price-card">
+                    <h4>Millionaire</h4>
+                    <div class="price-tag">$100,000</div>
+                    <p>Premium 8000AGT<br>Full genetic enhancement</p>
+                    <button onclick="processEyesPayment(100000, 'Millionaire')">
+                        Confirm Payment
+                    </button>
+                </div>
+                
+                <div class="price-card">
+                    <h4>Billionaire</h4>
+                    <div class="price-tag">$1,000,000</div>
+                    <p>Ultimate 8000AGT<br>Complete immortality package</p>
+                    <button onclick="processEyesPayment(1000000, 'Billionaire')">
+                        Confirm Payment
+                    </button>
+                </div>
+            </div>
+            
+            <div id="eyesMessage" style="margin-top: 30px; padding: 20px; 
+                 background: rgba(20, 30, 50, 0.8); border-radius: 10px; 
+                 border: 1px solid rgba(255, 152, 0, 0.5);"></div>
+        </section>
+
+        <!-- Contact Information -->
+        <section class="section">
+            <h2>📞 Contact Information & Websites</h2>
+            
+            <div class="contact-info">
+                <h3>Official Contact Channels</h3>
+                <p><strong>Email:</strong></p>
+                <p>• liveforever@buythecurefordeathagt8000.world</p>
+                <p>• btcyt@bitcoinayt.world</p>
+                <p>• davidgomadza@hotmail.com</p>
+                <p><strong>Phone/WhatsApp:</strong> +44 7719 210295</p>
+            </div>
+            
+            <div class="website-links">
+                <a href="https://agt8000.life" target="_blank" class="website-link">
+                    AGT8000.life
+                </a>
+                <a href="https://bitcoinayt.world" target="_blank" class="website-link">
+                    Bitcoinayt.world
+                </a>
+                <a href="https://twofuture.world" target="_blank" class="website-link">
+                    TwoFuture.world
+                </a>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal for Collector Registration -->
+    <div id="collectorModal" class="modal">
+        <div class="modal-content">
+            <h2 style="color: #4fc3f7; margin-bottom: 20px;">Collector Registration</h2>
+            <form id="collectorForm" onsubmit="registerCollector(event)">
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px;">Full Name:</label>
+                    <input type="text" name="name" required style="width: 100%; padding: 10px; 
+                           background: rgba(20, 30, 50, 0.8); border: 1px solid #4fc3f7; 
+                           color: #e0f7fa; border-radius: 5px;">
+                </div>
+                
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px;">Email:</label>
+                    <input type="email" name="email" required style="width: 100%; padding: 10px; 
+                           background: rgba(20, 30, 50, 0.8); border: 1px solid #4fc3f7; 
+                           color: #e0f7fa; border-radius: 5px;">
+                </div>
+                
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px;">Wallet Address (J6/J8):</label>
+                    <input type="text" name="wallet" required pattern="^(J6|J8)" style="width: 100%; padding: 10px; 
+                           background: rgba(20, 30, 50, 0.8); border: 1px solid #4fc3f7; 
+                           color: #e0f7fa; border-radius: 5px;">
+                </div>
+                
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px;">Preferred Country:</label>
+                    <select name="country" required style="width: 100%; padding: 10px; 
+                           background: rgba(20, 30, 50, 0.8); border: 1px solid #4fc3f7; 
+                           color: #e0f7fa; border-radius: 5px;">
+                        <option value="">Select a country...</option>
+                    </select>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 5px;">Commission Rate Request (2-8%):</label>
+                    <input type="range" name="commission" min="2" max="8" value="5" style="width: 100%;">
+                    <div style="text-align: center; margin-top: 5px;">
+                        <span id="commissionDisplay">5%</span>
+                    </div>
+                </div>
+                
+                <button type="submit">Register as Collector</button>
+                <button type="button" onclick="closeModal()" style="background: #555;">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Real country population data from Wikipedia 2024
+        const countries = [
+            { name: "China", population: 1409670000, status: "pending", deadline: "2024-03-15", collector: null },
+            { name: "India", population: 1404910000, status: "pending", deadline: "2024-03-20", collector: null },
+            { name: "United States", population: 335893238, status: "pending", deadline: "2024-03-25", collector: null },
+            { name: "Indonesia", population: 281603800, status: "pending", deadline: "2024-04-01", collector: null },
+            { name: "Pakistan", population: 241499431, status: "pending", deadline: "2024-04-05", collector: null },
+            { name: "Nigeria", population: 223800000, status: "pending", deadline: "2024-04-10", collector: null },
+            { name: "Brazil", population: 203080756, status: "pending", deadline: "2024-04-15", collector: null },
+            { name: "Bangladesh", population: 169828911, status: "pending", deadline: "2024-04-20", collector: null },
+            { name: "Russia", population: 146150789, status: "pending", deadline: "2024-04-25", collector: null },
+            { name: "Mexico", population: 129713690, status: "pending", deadline: "2024-05-01", collector: null },
+            { name: "Japan", population: 123960000, status: "pending", deadline: "2024-05-05", collector: null },
+            { name: "Philippines", population: 114163719, status: "pending", deadline: "2024-05-10", collector: null },
+            { name: "Ethiopia", population: 109499000, status: "pending", deadline: "2024-05-15", collector: null },
+            { name: "Egypt", population: 105914499, status: "pending", deadline: "2024-05-20", collector: null },
+            { name: "Vietnam", population: 100300000, status: "pending", deadline: "2024-05-25", collector: null },
+            { name: "Democratic Republic of the Congo", population: 98370000, status: "pending", deadline: "2024-06-01", collector: null },
+            { name: "Turkey", population: 85372377, status: "pending", deadline: "2024-06-05", collector: null },
+            { name: "Iran", population: 85000000, status: "pending", deadline: "2024-06-10", collector: null },
+            { name: "Germany", population: 84673158, status: "pending", deadline: "2024-06-15", collector: null },
+            { name: "France", population: 68449000, status: "pending", deadline: "2024-06-20", collector: null },
+            { name: "United Kingdom", population: 67596281, status: "pending", deadline: "2024-06-25", collector: null },
+            { name: "Thailand", population: 65990480, status: "pending", deadline: "2024-07-01", collector: null },
+            { name: "Tanzania", population: 65070448, status: "pending", deadline: "2024-07-05", collector: null },
+            { name: "South Africa", population: 62027503, status: "pending", deadline: "2024-07-10", collector: null },
+            { name: "Italy", population: 58968501, status: "pending", deadline: "2024-07-15", collector: null },
+            { name: "Myanmar", population: 56712559, status: "pending", deadline: "2024-07-20", collector: null },
+            { name: "Colombia", population: 52695952, status: "pending", deadline: "2024-07-25", collector: null },
+            { name: "Kenya", population: 52428290, status: "pending", deadline: "2024-08-01", collector: null },
+            { name: "South Korea", population: 51285153, status: "pending", deadline: "2024-08-05", collector: null },
+            { name: "Spain", population: 48692804, status: "pending", deadline: "2024-08-10", collector: null },
+            { name: "Argentina", population: 47067441, status: "pending", deadline: "2024-08-15", collector: null },
+            { name: "Algeria", population: 46700000, status: "pending", deadline: "2024-08-20", collector: null },
+            { name: "Uganda", population: 45935046, status: "pending", deadline: "2024-08-25", collector: null },
+            { name: "Iraq", population: 44414800, status: "pending", deadline: "2024-09-01", collector: null },
+            { name: "Sudan", population: 41984500, status: "pending", deadline: "2024-09-05", collector: null },
+            { name: "Canada", population: 41548787, status: "pending", deadline: "2024-09-10", collector: null },
+            { name: "Poland", population: 37582000, status: "pending", deadline: "2024-09-15", collector: null },
+            { name: "Morocco", population: 37369652, status: "pending", deadline: "2024-09-20", collector: null },
+            { name: "Uzbekistan", population: 36963262, status: "pending", deadline: "2024-09-25", collector: null },
+            { name: "Ukraine", population: 36700000, status: "pending", deadline: "2024-09-30", collector: null },
+            { name: "Angola", population: 35121734, status: "pending", deadline: "2024-10-05", collector: null },
+            { name: "Afghanistan", population: 34262840, status: "pending", deadline: "2024-10-10", collector: null },
+            { name: "Peru", population: 34038457, status: "pending", deadline: "2024-10-15", collector: null },
+            { name: "Malaysia", population: 33980600, status: "pending", deadline: "2024-10-20", collector: null },
+            { name: "Mozambique", population: 32419747, status: "pending", deadline: "2024-10-25", collector: null },
+            { name: "Saudi Arabia", population: 32175224, status: "pending", deadline: "2024-10-30", collector: null },
+            { name: "Yemen", population: 31888698, status: "pending", deadline: "2024-11-05", collector: null },
+            { name: "Ghana", population: 30832019, status: "pending", deadline: "2024-11-10", collector: null },
+            { name: "Madagascar", population: 30811969, status: "pending", deadline: "2024-11-15", collector: null },
+            { name: "Ivory Coast", population: 29389150, status: "pending", deadline: "2024-11-20", collector: null },
+            { name: "Nepal", population: 29164578, status: "pending", deadline: "2024-11-25", collector: null },
+            { name: "Cameroon", population: 28758503, status: "pending", deadline: "2024-11-30", collector: null },
+            { name: "Venezuela", population: 28302000, status: "pending", deadline: "2024-12-05", collector: null },
+            { name: "Australia", population: 27282542, status: "pending", deadline: "2024-12-10", collector: null },
+            { name: "Niger", population: 26312034, status: "pending", deadline: "2024-12-15", collector: null },
+            { name: "North Korea", population: 25660000, status: "pending", deadline: "2024-12-20", collector: null },
+            { name: "Taiwan", population: 23413608, status: "pending", deadline: "2024-12-25", collector: null },
+            { name: "Burkina Faso", population: 23409015, status: "pending", deadline: "2024-12-30", collector: null },
+            { name: "Syria", population: 22923000, status: "pending", deadline: "2025-01-05", collector: null },
+            { name: "Mali", population: 22395489, status: "pending", deadline: "2025-01-10", collector: null },
+            { name: "Malawi", population: 22245431, status: "pending", deadline: "2025-01-15", collector: null },
+            { name: "Sri Lanka", population: 22037000, status: "pending", deadline: "2025-01-20", collector: null },
+            { name: "Kazakhstan", population: 20118478, status: "pending", deadline: "2025-01-25", collector: null },
+            { name: "Chile", population: 19960889, status: "pending", deadline: "2025-01-30", collector: null },
+            { name: "Zambia", population: 19610769, status: "pending", deadline: "2025-02-05", collector: null },
+            { name: "Romania", population: 19051562, status: "pending", deadline: "2025-02-10", collector: null },
+            { name: "Chad", population: 18675547, status: "pending", deadline: "2025-02-15", collector: null },
+            { name: "Somalia", population: 18143379, status: "pending", deadline: "2025-02-20", collector: null },
+            { name: "Senegal", population: 18126390, status: "pending", deadline: "2025-02-25", collector: null },
+            { name: "Netherlands", population: 17977676, status: "pending", deadline: "2025-03-01", collector: null },
+            { name: "Guatemala", population: 17843132, status: "pending", deadline: "2025-03-05", collector: null },
+            { name: "Cambodia", population: 17336307, status: "pending", deadline: "2025-03-10", collector: null },
+            { name: "Ecuador", population: 16938986, status: "pending", deadline: "2025-03-15", collector: null },
+            { name: "Zimbabwe", population: 15178979, status: "pending", deadline: "2025-03-20", collector: null },
+            { name: "South Sudan", population: 14746494, status: "pending", deadline: "2025-03-25", collector: null },
+            { name: "Guinea", population: 13261638, status: "pending", deadline: "2025-03-30", collector: null },
+            { name: "Rwanda", population: 13246394, status: "pending", deadline: "2025-04-05", collector: null },
+            { name: "Benin", population: 12910087, status: "pending", deadline: "2025-04-10", collector: null },
+            { name: "Burundi", population: 12837740, status: "pending", deadline: "2025-04-15", collector: null },
+            { name: "Bolivia", population: 12006031, status: "pending", deadline: "2025-04-20", collector: null },
+            { name: "Tunisia", population: 11850232, status: "pending", deadline: "2025-04-25", collector: null },
+            { name: "Belgium", population: 11828948, status: "pending", deadline: "2025-04-30", collector: null },
+            { name: "Papua New Guinea", population: 11781559, status: "pending", deadline: "2025-05-05", collector: null },
+            { name: "Haiti", population: 11743017, status: "pending", deadline: "2025-05-10", collector: null },
+            { name: "Jordan", population: 11516000, status: "pending", deadline: "2025-05-15", collector: null },
+            { name: "Cuba", population: 11089511, status: "pending", deadline: "2025-05-20", collector: null },
+            { name: "Czech Republic", population: 10859532, status: "pending", deadline: "2025-05-25", collector: null },
+            { name: "Dominican Republic", population: 10760028, status: "pending", deadline: "2025-05-30", collector: null },
+            { name: "Portugal", population: 10639726, status: "pending", deadline: "2025-06-05", collector: null },
+            { name: "Sweden", population: 10548261, status: "pending", deadline: "2025-06-10", collector: null },
+            { name: "Greece", population: 10413982, status: "pending", deadline: "2025-06-15", collector: null },
+            { name: "United Arab Emirates", population: 10288946, status: "pending", deadline: "2025-06-20", collector: null },
+            { name: "Tajikistan", population: 10277100, status: "pending", deadline: "2025-06-25", collector: null },
+            { name: "Azerbaijan", population: 10151517, status: "pending", deadline: "2025-06-30", collector: null },
+            { name: "Israel", population: 9907100, status: "pending", deadline: "2025-07-05", collector: null },
+            { name: "Honduras", population: 9892632, status: "pending", deadline: "2025-07-10", collector: null },
+            { name: "Hungary", population: 9584627, status: "pending", deadline: "2025-07-15", collector: null },
+            { name: "Austria", population: 9170647, status: "pending", deadline: "2025-07-20", collector: null },
+            { name: "Belarus", population: 9155978, status: "pending", deadline: "2025-07-25", collector: null },
+            { name: "Switzerland", population: 8981565, status: "pending", deadline: "2025-07-30", collector: null },
+            { name: "Sierra Leone", population: 8494260, status: "pending", deadline: "2025-08-05", collector: null },
+            { name: "Togo", population: 8095498, status: "pending", deadline: "2025-08-10", collector: null },
+            { name: "Hong Kong", population: 7503100, status: "pending", deadline: "2025-08-15", collector: null },
+            { name: "Laos", population: 7443000, status: "pending", deadline: "2025-08-20", collector: null },
+            { name: "Kyrgyzstan", population: 7100000, status: "pending", deadline: "2025-08-25", collector: null },
+            { name: "Turkmenistan", population: 7057841, status: "pending", deadline: "2025-08-30", collector: null },
+            { name: "Libya", population: 6931061, status: "pending", deadline: "2025-09-05", collector: null },
+            { name: "El Salvador", population: 6884888, status: "pending", deadline: "2025-09-10", collector: null },
+            { name: "Nicaragua", population: 6803886, status: "pending", deadline: "2025-09-15", collector: null },
+            { name: "Serbia", population: 6605168, status: "pending", deadline: "2025-09-20", collector: null },
+            { name: "Bulgaria", population: 6445481, status: "pending", deadline: "2025-09-25", collector: null },
+            { name: "Republic of the Congo", population: 6142180, status: "pending", deadline: "2025-09-30", collector: null },
+            { name: "Paraguay", population: 6109644, status: "pending", deadline: "2025-10-05", collector: null },
+            { name: "Denmark", population: 5967824, status: "pending", deadline: "2025-10-10", collector: null },
+            { name: "Singapore", population: 5917600, status: "pending", deadline: "2025-10-15", collector: null },
+            { name: "Central African Republic", population: 5633412, status: "pending", deadline: "2025-10-20", collector: null },
+            { name: "Finland", population: 5583284, status: "pending", deadline: "2025-10-25", collector: null },
+            { name: "Norway", population: 5562363, status: "pending", deadline: "2025-10-30", collector: null },
+            { name: "Lebanon", population: 5490000, status: "pending", deadline: "2025-11-05", collector: null },
+            { name: "Palestine", population: 5483450, status: "pending", deadline: "2025-11-10", collector: null },
+            { name: "Slovakia", population: 5422620, status: "pending", deadline: "2025-11-15", collector: null },
+            { name: "New Zealand", population: 5338900, status: "pending", deadline: "2025-11-20", collector: null },
+            { name: "Costa Rica", population: 5309625, status: "pending", deadline: "2025-11-25", collector: null },
+            { name: "Ireland", population: 5281600, status: "pending", deadline: "2025-11-30", collector: null },
+            { name: "Liberia", population: 5248621, status: "pending", deadline: "2025-12-05", collector: null },
+            { name: "Oman", population: 5190332, status: "pending", deadline: "2025-12-10", collector: null },
+            { name: "Kuwait", population: 4913271, status: "pending", deadline: "2025-12-15", collector: null },
+            { name: "Mauritania", population: 4475683, status: "pending", deadline: "2025-12-20", collector: null },
+            { name: "Panama", population: 4064780, status: "pending", deadline: "2025-12-25", collector: null }
+        ];
+
+        // Global variables
+        let openedUtilities = 0;
+        let totalCost = 100;
+        let collectors = [];
+        let collectionLog = [];
+
+        // Initialize the system
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeUtilities();
+            updateCountryTable();
+            updateGlobalStats();
+            initializeCollectors();
+            updateCollectionDisplay();
+        });
+
+        // Calculate AGT amount and commission
+        function calculateAGTAndCommission(population, commissionRate = 5) {
+            const agtAmount = population * 100; // $100 per citizen
+            const commission = agtAmount * (commissionRate / 100);
+            const netToTomorrow = agtAmount - commission;
+            
+            return {
+                population: population.toLocaleString(),
+                agtAmount: agtAmount.toLocaleString(),
+                commission: commission.toLocaleString(),
+                netToTomorrow: netToTomorrow.toLocaleString(),
+                commissionRate: commissionRate + '%'
+            };
+        }
+
+        // Get global totals
+        function getGlobalTotals() {
+            const totalPopulation = countries.reduce((sum, country) => sum + country.population, 0);
+            const totalAGT = totalPopulation * 100;
+            const avgCommission = totalAGT * 0.05; // 5% average commission
+            
+            return {
+                totalCountries: countries.length,
+                totalPopulation: totalPopulation.toLocaleString(),
+                totalAGT: totalAGT.toLocaleString(),
+                totalCommissionAvg: avgCommission.toLocaleString(),
+                totalNetAvg: (totalAGT - avgCommission).toLocaleString()
+            };
+        }
+
+        // Update country table with real data
+        function updateCountryTable() {
+            const tbody = document.getElementById('countryTableBody');
+            tbody.innerHTML = '';
+            
+            countries.forEach(country => {
+                const calc = calculateAGTAndCommission(country.population, 5);
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td><strong>${country.name}</strong></td>
+                    <td>${calc.population}</td>
+                    <td>$${calc.agtAmount}</td>
+                    <td>$${calc.commission}</td>
+                    <td>$${calc.netToTomorrow}</td>
+                    <td><span class="status-badge status-${country.status}">${country.status}</span></td>
+                    <td>${country.deadline}</td>
+                    <td>${country.collector || 'Unassigned'}</td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        // Update global statistics
+        function updateGlobalStats() {
+            const totals = getGlobalTotals();
+            const globalTotalDiv = document.getElementById('globalTotal');
+            
+            globalTotalDiv.innerHTML = `
+                <strong>🌍 Global Invoice Summary:</strong><br>
+                Countries: ${totals.totalCountries} | 
+                Population: ${totals.totalPopulation}<br>
+                Total AGT Revenue: $${totals.totalAGT}<br>
+                Avg Commission (5%): $${totals.totalCommissionAvg}<br>
+                Net to TWO: $${totals.totalNetAvg}
+            `;
+            
+            // Update progress bar
+            const progressFill = document.getElementById('globalProgress');
+            progressFill.style.width = '5%';
+            progressFill.textContent = '5% Complete';
+        }
+
+        // Calculate global commission
+        function calculateGlobalCommission() {
+            const rate = document.getElementById('commissionRate').value;
+            const totals = getGlobalTotals();
+            const totalAGT = parseInt(totals.totalAGT.replace(/,/g, ''));
+            const commission = totalAGT * (rate / 100);
+            const net = totalAGT - commission;
+            
+            const resultDiv = document.getElementById('commissionResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `
+                <strong>Commission Analysis at ${rate}%:</strong><br>
+                Total AGT Revenue: $${totals.totalAGT}<br>
+                Commission to Collectors: $${commission.toLocaleString()}<br>
+                Net to Tomorrow's World Order: $${net.toLocaleString()}<br>
+                Potential per Collector: $${(commission / countries.length).toLocaleString()}
+            `;
+        }
+
+        // Commission rate slider
+        document.getElementById('commissionRate')?.addEventListener('input', function(e) {
+            document.getElementById('rateDisplay').textContent = e.target.value + '%';
+        });
+
+        // Utilities System
+        function initializeUtilities() {
+            const grid = document.getElementById('utilitiesGrid');
+            for (let i = 1; i <= 128; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'utility-btn';
+                btn.textContent = i;
+                btn.onclick = () => toggleUtility(btn);
+                grid.appendChild(btn);
+            }
+        }
+
+        function toggleUtility(btn) {
+            if (btn.classList.contains('active')) {
+                btn.classList.remove('active');
+                openedUtilities--;
+                totalCost--;
+            } else {
+                btn.classList.add('active');
+                openedUtilities++;
+                totalCost++;
+            }
+            
+            updateCostDisplay();
+        }
+
+        function updateCostDisplay() {
+            const costDisplay = document.getElementById('costDisplay');
+            const requestBtn = document.getElementById('requestBtn');
+            
+            costDisplay.textContent = `Utilities Activated: ${openedUtilities} | Total Cost: $${totalCost}`;
+            requestBtn.disabled = openedUtilities === 0;
+        }
+
+        function speakRequestPhrase() {
+            const message = "I request what I need from utilities for the body to make all 105 adjustments and body resets.";
+            const messageArea = document.getElementById('messageArea');
+            
+            messageArea.innerHTML = `
+                <strong>🎯 Request Phrase Activated:</strong><br>
+                "${message}"<br>
+                <span style="color: #4caf50;">✅ All 105 adjustments and body resets initiated.</span>
+            `;
+            
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(message);
+                speechSynthesis.speak(utterance);
+            }
+            
+            // Auto-activate all utilities
+            const utilities = document.querySelectorAll('.utility-btn');
+            utilities.forEach(btn => {
+                if (!btn.classList.contains('active')) {
+                    btn.classList.add('active');
+                }
+            });
+            openedUtilities = 128;
+            totalCost = 228;
+            updateCostDisplay();
+        }
+
+        // Eyes Payment System
+        function processEyesPayment(amount, tier) {
+            const messageDiv = document.getElementById('eyesMessage');
+            
+            messageDiv.innerHTML = `
+                <div class="loading-spinner"></div>
+                <p>🔍 Scanning eyes...</p>
+                <p>🎯 Detecting chip signature from card...</p>
+                <p>🔐 Validating with Mastercard/Visa/Bitcoinayt network for <strong>${tier}</strong>...</p>
+            `;
+            
+            setTimeout(() => {
+                messageDiv.innerHTML = `
+                    <div style="font-size: 1.5em; color: #4caf50; margin-bottom: 20px;">
+                        ✅ <strong>Payment Confirmed!</strong> ✅
+                    </div>
+                    <div style="font-size: 1.2em; line-height: 1.8;">
+                        <strong>Amount:</strong> $${amount.toLocaleString()}<br>
+                        <strong>Tier:</strong> ${tier}<br>
+                        <strong>Recipient:</strong> David Gomadza<br>
+                        <strong>Email:</strong> davidgomadza@hotmail.com<br>
+                        <strong>Wallet:</strong> Bitcoinayt Ledger<br><br>
+                        <div style="color: #4caf50; font-weight: bold;">
+                            🧬 All 105 adjustments + 128 utilities are now ACTIVE<br>
+                            🌟 Welcome to 8000AGT Immortality<br>
+                            ⚡ Your transformation has begun...
+                        </div>
+                    </div>
+                `;
+                
+                // Activate all utilities
+                openedUtilities = 128;
+                totalCost = 228;
+                const utilities = document.querySelectorAll('.utility-btn');
+                utilities.forEach(btn => btn.classList.add('active'));
+                updateCostDisplay();
+                
+                // Speak confirmation
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(
+                        `Payment of $${amount.toLocaleString()} confirmed for ${tier} tier. Welcome to 8000AGT immortality.`
+                    );
+                    speechSynthesis.speak(utterance);
+                }
+                
+                // Log the payment
+                logCollection("Eyes Payment", amount, tier, "Completed");
+                
+            }, 3500);
+        }
+
+        // Wallet Management
+        function validateWallet() {
+            const walletInput = document.getElementById('walletAddress');
+            const statusDiv = document.getElementById('walletStatus');
+            const wallet = walletInput.value.trim();
+            
+            if (wallet.startsWith('J6') || wallet.startsWith('J8')) {
+                statusDiv.innerHTML = `
+                    <div style="color: #4caf50; font-weight: bold;">
+                        ✅ Wallet address is valid for collections!
+                    </div>
+                    <p>Address: ${wallet}</p>
+                    <p>Status: Eligible for collector registration</p>
+                `;
+            } else {
+                statusDiv.innerHTML = `
+                    <div style="color: #f44336; font-weight: bold;">
+                        ❌ Invalid wallet address!
+                    </div>
+                    <p>Wallet addresses must start with J6 or J8</p>
+                    <p>Current address: ${wallet || 'Not entered'}</p>
+                `;
+            }
+        }
+
+        function registerWallet() {
+            const walletInput = document.getElementById('walletAddress');
+            const statusDiv = document.getElementById('walletStatus');
+            const wallet = walletInput.value.trim();
+            
+            if (!wallet) {
+                statusDiv.innerHTML = '<div style="color: #ff9800;">Please enter a wallet address first.</div>';
+                return;
+            }
+            
+            if (wallet.startsWith('J6') || wallet.startsWith('J8')) {
+                statusDiv.innerHTML = `
+                    <div style="color: #4caf50; font-weight: bold;">
+                        ✅ Wallet ${wallet} registered successfully!
+                    </div>
+                    <p>Ready for collection assignments</p>
+                    <p>Registration ID: TXN${Date.now().toString(36)}</p>
+                `;
+                
+                logCollection("Wallet Registration", 0, wallet, "Registered");
+            } else {
+                statusDiv.innerHTML = '<div style="color: #f44336;">❌ Cannot register invalid wallet address.</div>';
+            }
+        }
+
+        // Collection Logging
+        function logCollection(country, amount, collector, status) {
+            const log = {
+                timestamp: new Date().toISOString(),
+                country: country,
+                amount: amount,
+                collector: collector,
+                status: status
+            };
+            
+            collectionLog.unshift(log);
+            updateCollectionDisplay();
+        }
+
+        function updateCollectionDisplay() {
+            const logDiv = document.getElementById('collectionLog');
+            
+            const html = collectionLog.slice(0, 50).map(entry => `
+                <div style="padding: 10px; margin: 5px 0; background: rgba(20, 30, 50, 0.8); 
+                     border-radius: 5px; border-left: 3px solid ${getStatusColor(entry.status)};">
+                    <strong>${new Date(entry.timestamp).toLocaleString()}</strong><br>
+                    Country: ${entry.country} | Amount: $${entry.amount.toLocaleString()}<br>
+                    Collector: ${entry.collector} | Status: ${entry.status}
+                </div>
+            `).join('');
+            
+            logDiv.innerHTML = html || '<p style="text-align: center; color: #999;">No collections logged yet</p>';
+        }
+
+        function getStatusColor(status) {
+            switch(status) {
+                case 'Completed': return '#4caf50';
+                case 'Pending': return '#ff9800';
+                case 'Failed': return '#f44336';
+                default: return '#999';
+            }
+        }
+
+        // Collector Management
+        function showCollectorRegistration() {
+            document.getElementById('collectorModal').style.display = 'flex';
+            populateCountrySelect();
+        }
+
+        function closeModal() {
+            document.getElementById('collectorModal').style.display = 'none';
+        }
+
+        function populateCountrySelect() {
+            const select = document.querySelector('#collectorForm select[name="country"]');
+            select.innerHTML = '<option value="">Select a country...</option>';
+            
+            countries.filter(c => !c.collector).forEach(country => {
+                const option = document.createElement('option');
+                option.value = country.name;
+                option.textContent = country.name;
+                select.appendChild(option);
+            });
+        }
+
+        function registerCollector(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            
+            const collector = {
+                id: Date.now().toString(),
+                name: formData.get('name'),
+                email: formData.get('email'),
+                wallet: formData.get('wallet'),
+                country: formData.get('country'),
+                commission: formData.get('commission'),
+                registered: new Date().toISOString()
+            };
+            
+            collectors.push(collector);
+            
+            // Assign to country
+            const country = countries.find(c => c.name === collector.country);
+            if (country) {
+                country.collector = collector.name;
+                country.status = 'collecting';
+            }
+            
+            updateCollectorList();
+            updateCountryTable();
+            closeModal();
+            
+            // Show success message
+            const messageDiv = document.getElementById('walletStatus');
+            messageDiv.innerHTML = `
+                <div style="color: #4caf50; font-weight: bold; font-size: 1.2em;">
+                    ✅ Collector Registration Successful!
+                </div>
+                <p>Welcome ${collector.name}!</p>
+                <p>Assigned to: ${collector.country}</p>
+                <p>Commission Rate: ${collector.commission}%</p>
+                <p>Wallet: ${collector.wallet}</p>
+            `;
+            
+            logCollection("Collector Registration", 0, collector.name, "Active");
+        }
+
+        function updateCollectorList() {
+            const listDiv = document.getElementById('collectorList');
+            
+            if (collectors.length === 0) {
+                listDiv.innerHTML = '<p style="text-align: center; color: #999;">No collectors registered yet</p>';
+                return;
+            }
+            
+            const html = collectors.map(collector => {
+                const country = countries.find(c => c.name === collector.country);
+                const potential = country ? calculateAGTAndCommission(country.population, collector.commission) : null;
+                
+                return `
+                    <div style="padding: 15px; margin: 10px 0; background: rgba(20, 30, 50, 0.8); 
+                         border-radius: 8px; border: 1px solid rgba(79, 195, 247, 0.2);">
+                        <strong>${collector.name}</strong><br>
+                        Country: ${collector.country} | Commission: ${collector.commission}%<br>
+                        Wallet: ${collector.wallet}<br>
+                        Status: <span class="status-badge status-collecting">Active</span><br>
+                        ${potential ? `Potential Earnings: $${potential.commission}` : ''}
+                    </div>
+                `;
+            }).join('');
+            
+            listDiv.innerHTML = html;
+        }
+
+        function initializeCollectors() {
+            updateCollectorList();
+        }
+
+        // Invoice Management
+        function generateAllInvoices() {
+            let totalAmount = 0;
+            countries.forEach(country => {
+                if (country.status === 'pending') {
+                    country.status = 'invoiced';
+                    const amount = calculateAGTAndCommission(country.population, 5).agtAmount;
+                    totalAmount += parseInt(amount.replace(/,/g, ''));
+                }
+            });
+            
+            updateCountryTable();
+            
+            alert(`All invoices generated!\nTotal amount: $${totalAmount.toLocaleString()}`);
+            logCollection("Invoice Generation", totalAmount, "System", "Completed");
+        }
+
+        function sendPaymentReminders() {
+            const overdueCountries = countries.filter(c => {
+                const deadline = new Date(c.deadline);
+                return new Date() > deadline && c.status !== 'paid';
+            });
+            
+            if (overdueCountries.length > 0) {
+                alert(`Payment reminders sent to ${overdueCountries.length} countries.`);
+                overdueCountries.forEach(country => {
+                    country.status = 'overdue';
+                });
+                updateCountryTable();
+            } else {
+                alert('No countries with overdue payments found.');
+            }
+        }
+
+        function exportInvoiceReport() {
+            const reportData = countries.map(country => {
+                const calc = calculateAGTAndCommission(country.population, 5);
+                return {
+                    Country: country.name,
+                    Population: calc.population,
+                    'AGT Amount': `$${calc.agtAmount}`,
+                    'Commission (5%)': `$${calc.commission}`,
+                    'Net to TWO': `$${calc.netToTomorrow}`,
+                    Status: country.status,
+                    Deadline: country.deadline,
+                    Collector: country.collector || 'Unassigned'
+                };
+            });
+            
+            const csv = convertToCSV(reportData);
+            downloadCSV(csv, 'agt_invoice_report.csv');
+            
+            alert('Invoice report exported successfully!');
+        }
+
+        function convertToCSV(data) {
+            const headers = Object.keys(data[0]);
+            const csvContent = [
+                headers.join(','),
+                ...data.map(row => headers.map(header => `"${row[header]}"`).join(','))
+            ].join('\n');
+            
+            return csvContent;
+        }
+
+        function downloadCSV(csv, filename) {
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Assign collectors randomly
+        function assignCollectors() {
+            const availableCountries = countries.filter(c => !c.collector);
+            const sampleNames = ['John Smith', 'Maria Garcia', 'Li Wei', 'Ahmed Hassan', 'Sophie Martin', 
+                                'Carlos Rodriguez', 'Priya Sharma', 'Mohammed Ali', 'Anna Kowalski', 'David Kim'];
+            
+            availableCountries.slice(0, 10).forEach((country, index) => {
+                const collectorName = sampleNames[index];
+                country.collector = collectorName;
+                country.status = 'collecting';
+                
+                collectors.push({
+                    id: Date.now().toString() + index,
+                    name: collectorName,
+                    email: `collector${index}@example.com`,
+                    wallet: `J6${Math.random().toString(36).substr(2, 9)}`,
+                    country: country.name,
+                    commission: 5,
+                    registered: new Date().toISOString()
+                });
+            });
+            
+            updateCountryTable();
+            updateCollectorList();
+            
+            alert(`Assigned ${Math.min(10, availableCountries.length)} collectors to countries!`);
+            logCollection("Collector Assignment", 0, "System", "Completed");
+        }
+
+        // Update commission display in form
+        document.querySelector('input[name="commission"]')?.addEventListener('input', function(e) {
+            document.getElementById('commissionDisplay').textContent = e.target.value + '%';
+        });
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('collectorModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // Initialize on load
+        window.addEventListener('load', function() {
+            updateCostDisplay();
+            updateCollectionDisplay();
+        });
+
+    </script>
+</body>
+                  </html>
